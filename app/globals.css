@@ -102,3 +102,32 @@ form input,form select,form textarea{width:100%;padding:13px;border:1.5px solid 
 .success{text-align:center;padding:30px 6px}.success .big{font-size:56px}
 .toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;background:var(--walnut);color:var(--ivory);padding:13px 22px;border-radius:999px;font-weight:700;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 @media(max-width:400px){.hero{padding-top:22px}.stats b{font-size:16px}.price-tag b{font-size:19px}section{padding-top:38px}}
+
+/* QA fixes 2026-12-30: phone widths, tap targets, sticky-header anchors */
+a.btn{display:inline-block}
+section[id]{scroll-margin-top:88px}
+.hero-img img,.card img,.config img,.item img{display:block}
+.pill,.cart-btn,.filters button,.opts button,.pay button{min-height:44px}
+.add{min-height:48px}
+.qty button{width:40px;height:40px}
+.close{width:44px;height:44px}
+form input,form select,form textarea{font-size:16px}
+.lines div{gap:12px}.lines span{min-width:0;overflow-wrap:break-word}
+.lines b{white-space:nowrap}
+.stats div{min-width:0}.stats span{overflow-wrap:break-word}
+.opts button{max-width:100%;overflow-wrap:break-word}
+.item>div{min-width:0;overflow-wrap:break-word}
+.panel{overscroll-behavior:contain}
+.toast{text-align:center}
+@media(max-width:520px){
+ .nav{padding:10px 12px;gap:8px}
+ .logo{gap:7px;font-size:14px;min-width:0}
+ .logo-mark{width:36px;height:36px;font-size:12px}
+ .logo small{font-size:8px;letter-spacing:1px}
+ .pill{margin-inline-start:auto;padding:8px 11px}
+ .cart-btn{padding:9px 12px;white-space:nowrap}
+ .price-tag{inset-inline-start:8px}
+ .config{padding:18px}
+ .visit{padding:22px}
+ .panel{padding:20px 16px}
+}

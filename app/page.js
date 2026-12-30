@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { IMG } from "./images";
 
 const fmt = (n) => n.toLocaleString("en-US");
@@ -134,6 +134,8 @@ export default function Page(){
  const [extras,setExtras]=useState([]); const [pay,setPay]=useState(0);
  const [form,setForm]=useState({name:"",email:"",phone:"",gov:"",city:"",addr:"",loc:""});
  const [err,setErr]=useState(""); const [order,setOrder]=useState("");
+ useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=ar?"rtl":"ltr";},[lang,ar]);
+ useEffect(()=>{setErr("");},[view]);
  const cfgTotal=base.price+wood.d+fabric.d+size.d+extras.reduce((s,e)=>s+e.d,0);
  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
  const show=(m)=>{setToast(m);setTimeout(()=>setToast(""),2200);};
@@ -145,7 +147,8 @@ export default function Page(){
    name:(ar?base.ar:base.en)+" — "+(ar?"مصمّمة":"configured"),
    detail:[ar?wood.ar:wood.en,ar?fabric.ar:fabric.en,ar?size.ar:size.en,...extras.map(e=>ar?e.ar:e.en)].join(" · ")});
  const toggleExtra=(e)=>setExtras(x=>x.find(i=>i.id===e.id)?x.filter(i=>i.id!==e.id):[...x,e]);
- const place=()=>{const ok=form.name.trim()&&/^\S+@\S+\.\S+$/.test(form.email)&&/^01\d{9}$/.test(form.phone.replace(/\s/g,""))&&form.gov&&form.addr.trim();
+ const place=()=>{const phone=form.phone.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g,"");
+   const ok=cart.length&&form.name.trim()&&/^\S+@\S+\.\S+$/.test(form.email.trim())&&/^01\d{9}$/.test(phone)&&form.gov&&form.addr.trim();
    if(!ok){setErr(t.err);return;} setErr(""); setOrder("AF-"+Math.floor(100000+Math.random()*900000)); setCart([]); setView("ok");};
  const optBtn=(o,cur,set)=>(
    <button key={o.id} className={cur.id===o.id?"on":""} onClick={()=>set(o)}>
@@ -244,7 +247,7 @@ export default function Page(){
 
   {view&&(<div className="drawer" onClick={()=>setView(null)}>
     <div className="panel" onClick={e=>e.stopPropagation()}>
-      <button className="close" onClick={()=>setView(null)}>×</button>
+      <button className="close" aria-label={ar?"إغلاق":"Close"} onClick={()=>setView(null)}>×</button>
       {view==="cart"&&(<><h2>{t.cartH}</h2>
         {cart.length===0?<p>{t.empty}</p>:cart.map(i=>(
           <div className="item" key={i.key}><img src={IMG[i.img]} alt=""/>
@@ -261,13 +264,13 @@ export default function Page(){
           <button className="btn" style={{width:"100%"}} onClick={()=>setView("checkout")}>{t.checkout}</button></>)}
       </>)}
       {view==="checkout"&&(<><h2>{t.coH}</h2><form onSubmit={e=>{e.preventDefault();place();}}>
-        <label>{t.name}</label><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/>
-        <label>{t.email}</label><input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/>
-        <label>{t.phone}</label><input inputMode="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
+        <label>{t.name}</label><input autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/>
+        <label>{t.email}</label><input autoComplete="email" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/>
+        <label>{t.phone}</label><input autoComplete="tel" inputMode="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
         <label>{t.gov}</label><select value={form.gov} onChange={e=>setForm({...form,gov:e.target.value})}>
           <option value="">—</option>{GOVS.map(g=>(<option key={g}>{g}</option>))}</select>
         <label>{t.city}</label><input value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/>
-        <label>{t.addr}</label><textarea rows="2" value={form.addr} onChange={e=>setForm({...form,addr:e.target.value})}/>
+        <label>{t.addr}</label><textarea autoComplete="street-address" rows="2" value={form.addr} onChange={e=>setForm({...form,addr:e.target.value})}/>
         <label>{t.loc}</label><input value={form.loc} onChange={e=>setForm({...form,loc:e.target.value})}/>
         <label>{t.payH}</label><div className="pay">{t.pays.map((p,i)=>(
           <button type="button" key={p} className={pay===i?"on":""} onClick={()=>setPay(i)}>{p}</button>))}</div>
